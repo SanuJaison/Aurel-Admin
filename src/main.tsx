@@ -1,14 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  ArrowRight,
-  ShieldCheck,
-  FileImage,
-  Users,
-  Eye,
-  LayoutDashboard,
-  ShieldAlert,
-} from 'lucide-react'
+import { ArrowRight, ShieldCheck, FileImage, Users, Eye, LayoutDashboard, ShieldAlert } from 'lucide-react'
 import { api, date, type Pending, type Auth, type Log, type List } from './api'
 import { Brand, Load, Pager, SecretField } from './ui'
 import { LockForm } from './security'
@@ -151,8 +143,17 @@ async function relock() {
   tabs?.postMessage('locked')
   return pending
 }
-// A browser reload keeps the verified, unexpired server session. Opening a
-// new document or returning through history still requires the app lock.
+// Coordinate open windows without writing an unlock flag or credentials to storage.
+// Only the server decides whether the cookie is verified and still valid.
+const openTab = (expires: string) => 'aurel-admin-active-' + expires
+async function hasOpenTab(expires: string) {
+  try {
+    const state = await navigator.locks.query()
+    return state.held?.some((lock) => lock.name === openTab(expires))
+  } catch {
+    return false
+  }
+}
 function isRefresh() {
   return (
     (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type ===
@@ -164,7 +165,10 @@ function App() {
   const [message, set] = useState('')
   useEffect(() => {
     api<Auth | null>('me')
-      .then((s) => (s && !s.locked && !isRefresh() ? relock() : s))
+      .then(async (s) => {
+        if (!s || s.locked || isRefresh() || (await hasOpenTab(s.expires))) return s
+        return relock()
+      })
       .then(enter)
       .catch((e) => {
         set(e.message)
@@ -192,11 +196,26 @@ function App() {
   }, [])
   useEffect(() => {
     if (!session) return
-    const id = setTimeout(
-      () => window.dispatchEvent(new Event('admin-expired')),
-      Math.max(0, Date.parse(session.expires) - Date.now()),
-    )
-    return () => clearTimeout(id)
+    const deadline = Date.parse(session.expires)
+    const checkExpiry = () => {
+      if (Date.now() >= deadline) window.dispatchEvent(new Event('admin-expired'))
+    }
+    const id = setTimeout(checkExpiry, Math.max(0, deadline - Date.now()))
+    document.addEventListener('visibilitychange', checkExpiry)
+    let release: (() => void) | undefined
+    if (!session.locked && navigator.locks) {
+      const untilClosed = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      void navigator.locks
+        .request(openTab(session.expires), { mode: 'shared' }, () => untilClosed)
+        .catch(() => {})
+    }
+    return () => {
+      release?.()
+      document.removeEventListener('visibilitychange', checkExpiry)
+      clearTimeout(id)
+    }
   }, [session])
   async function logout() {
     try {
