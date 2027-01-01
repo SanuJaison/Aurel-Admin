@@ -1,0 +1,262 @@
+.maildesk :is(button, span, p, small, h2, h3) {
+  overflow-wrap: anywhere;
+}
+.maildesk textarea {
+  resize: vertical;
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border-radius: 11px;
+  scrollbar-width: none;
+  line-height: 1.55;
+}
+.maildesk textarea:focus {
+  outline: 1px solid var(--accent);
+}
+.mail-filters,
+.audience,
+.chosen-people,
+.compose-actions,
+.thread-title,
+.no-letters,
+.reply-switch,
+.people-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mail-filters,
+.audience,
+.chosen-people {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.mail-filters {
+  margin-bottom: 14px;
+}
+.mail-filters button,
+.audience button,
+.chosen-people button {
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--hover);
+  border: 1px solid transparent;
+  padding: 8px 12px;
+}
+.mail-filters button[aria-pressed='true'],
+.audience button[aria-pressed='true'],
+.chosen-people button {
+  background: var(--tint);
+  border-color: var(--rim);
+  color: var(--accent);
+}
+.mail-filters button:hover,
+.audience button:hover,
+.letter:hover {
+  background: var(--tint);
+}
+.no-letters {
+  justify-content: center;
+  padding: 32px 18px;
+}
+.maildesk .letter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 0;
+}
+.letter > svg:first-child {
+  color: var(--accent);
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+.letter > span {
+  display: grid;
+  gap: 3px;
+}
+.letter > span > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--low);
+  font-size: 13px;
+}
+.letter i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.letter time {
+  grid-column: 4;
+  font-size: 12px;
+  color: var(--low);
+}
+.letter + .letter {
+  border-top: 1px solid var(--rim);
+}
+.composer,
+.conversation {
+  padding: clamp(15px, 2.6vw, 28px);
+}
+.composer,
+.conversation,
+.recipients,
+.compose-fields,
+.preview-message,
+.conversation form,
+.composer label,
+.thread-history,
+.parcel,
+.people-list {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.compose-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+}
+.composer label,
+.parcel {
+  gap: 7px;
+}
+.composer label,
+.reply-switch {
+  font-weight: 650;
+}
+.composer input,
+.composer textarea {
+  font-weight: 460;
+}
+.recipients .search {
+  width: 100%;
+}
+.people-list {
+  max-height: 280px;
+  overflow: auto;
+  gap: 5px;
+  scrollbar-width: none;
+}
+.people-list button {
+  text-align: left;
+  justify-content: start;
+  padding: 9px;
+  width: 100%;
+  border: 1px solid var(--rim);
+}
+.people-list button svg {
+  margin-left: auto;
+}
+.chosen-people button {
+  padding: 5px 10px;
+}
+.chosen-people svg {
+  width: 14px;
+}
+.reply-switch {
+  padding: 12px;
+  border: 1px solid var(--rim);
+  justify-content: space-between;
+  text-align: left;
+}
+.reply-switch i {
+  background: var(--hover);
+  width: 40px;
+  height: 23px;
+  flex: none;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--rim);
+  padding: 4px;
+}
+.reply-switch i:before {
+  display: block;
+  background: var(--low);
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  content: '';
+  transition: transform 0.2s;
+}
+.reply-switch[aria-checked='true'] i {
+  background: var(--accent);
+}
+.reply-switch[aria-checked='true'] i:before {
+  transform: translateX(17px);
+  background: var(--ink);
+}
+.compose-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rim);
+  padding-top: 18px;
+}
+.conversation form .primary {
+  justify-self: end;
+}
+.thread-history {
+  max-height: 50dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  gap: 10px;
+}
+.parcel {
+  background: var(--hover);
+  border-radius: 14px;
+  border: 1px solid var(--rim);
+  box-shadow: inset 0 1px var(--glare);
+  padding: 14px 18px;
+}
+.thread-history .parcel {
+  max-width: 88%;
+  justify-self: start;
+}
+.thread-history .admin {
+  justify-self: end;
+  background: var(--tint);
+}
+.parcel p {
+  white-space: pre-wrap;
+  color: var(--fg);
+}
+@media (max-width: 820px), (min-width: 881px) and (max-width: 1020px) {
+  .compose-grid {
+    grid-template-columns: 1fr;
+  }
+  .people-list {
+    max-height: 166px;
+  }
+}
+@media (max-width: 630px) {
+  .maildesk .letter {
+    grid-template-columns: 1fr auto auto;
+    gap: 4px 9px;
+    padding: 14px;
+  }
+  .letter svg:first-child {
+    display: none;
+  }
+  .letter time {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .letter svg:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .mail-filters button {
+    flex: 1 0 auto;
+  }
+  .compose-actions button {
+    flex: 1 1 auto;
+  }
+}

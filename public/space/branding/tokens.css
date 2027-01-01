@@ -1,0 +1,82 @@
+@font-face {
+  font-family: Manrope;
+  src: url('fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('fonts/dm-sans.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('fonts/plex-mono.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --display: Manrope, system-ui, sans-serif;
+  --body: 'DM Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+  --primary: #fafafa;
+  --secondary: #b4b4b4;
+  --accent: #d9d9d9;
+  --background: #070707;
+  --surface: #101010;
+  --card: #191919;
+  --text: #f7f7f7;
+  --muted: #a3a3a3;
+  --border: #272727;
+  --active: #242424;
+  --on-primary: #090909;
+  --success: #b6e5c6;
+  --warning: #f2d59d;
+  --error: #ff9999;
+  --disabled: #727272;
+  --glass: rgba(20, 20, 20, 0.86);
+  --rim: rgba(255, 255, 255, 0.13);
+  --shadow: 0 3px 15px #0002;
+  --lift: 0 18px 64px #0007;
+  --unit: 4px;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --pill: 999px;
+  --fast: 150ms;
+  --normal: 260ms;
+  --ease: cubic-bezier(0.2, 0.76, 0.22, 1);
+  --mobile: 640px;
+  --tablet: 960px;
+  --wide: 1280px;
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --primary: #111111;
+  --secondary: #404040;
+  --accent: #313131;
+  --background: #ffffff;
+  --surface: #f7f7f7;
+  --card: #f1f1f1;
+  --text: #131313;
+  --muted: #606060;
+  --border: #e2e2e2;
+  --active: #e7e7e7;
+  --on-primary: #ffffff;
+  --success: #20683e;
+  --warning: #885614;
+  --error: #ac2837;
+  --disabled: #939393;
+  --glass: rgba(255, 255, 255, 0.86);
+  --rim: rgba(0, 0, 0, 0.14);
+  --shadow: 0 3px 15px #0001;
+  --lift: 0 18px 64px #0002;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fast: 0ms;
+    --normal: 0ms;
+  }
+}

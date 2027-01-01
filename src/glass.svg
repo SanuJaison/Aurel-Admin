@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1080" width="1680" height="1080" preserveAspectRatio="xMidYMid slice">
+<defs>
+  <radialGradient id="sky" cx="67%" cy="28%" r="86%">
+    <stop stop-color="#363740"/><stop offset=".58" stop-color="#131419"/><stop offset="1" stop-color="#08090b"/>
+  </radialGradient>
+  <linearGradient id="metal" x1="0%" y1="88%" x2="100%" y2="10%">
+    <stop stop-color="#17181d"/><stop offset=".12" stop-color="#373842"/>
+    <stop offset=".21" stop-color="#888896"/><stop offset=".31" stop-color="#202229"/>
+    <stop offset=".47" stop-color="#090b10"/><stop offset=".54" stop-color="#484953"/>
+    <stop offset=".65" stop-color="#1d1f25"/><stop offset=".84" stop-color="#777986"/>
+    <stop offset="1" stop-color="#2e3038"/>
+  </linearGradient>
+  <linearGradient id="rim" x1=".08" y1=".9" x2=".95" y2=".12">
+    <stop stop-color="#0f1017"/><stop offset=".17" stop-color="#f7f8ff"/>
+    <stop offset=".33" stop-color="#979aa6"/><stop offset=".44" stop-color="#212329"/>
+    <stop offset=".62" stop-color="#eeedf1"/><stop offset=".76" stop-color="#787983"/>
+    <stop offset=".87" stop-color="#f5faff"/><stop offset="1" stop-color="#373840"/>
+  </linearGradient>
+  <linearGradient id="silk" x1="0" y1="0" x2=".81" y2="1">
+    <stop stop-color="#737581"/><stop offset=".17" stop-color="#13151c"/>
+    <stop offset=".49" stop-color="#07080b"/><stop offset=".63" stop-color="#24242c"/>
+    <stop offset=".72" stop-color="#535662"/><stop offset=".82" stop-color="#111217"/>
+    <stop offset="1" stop-color="#000105"/>
+  </linearGradient>
+  <filter id="halo" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="47"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="trace" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2"/></filter>
+  <path id="wave" d="M-320 918 C 344 807 166 16 820 199 S 1188 614 1930 -105"/>
+  <path id="turn" d="M-270 1240 C 304 1150 448 492 890 581 C 1450 692 1237 1032 1984 445"/>
+  <path id="low" d="M760 1315 C 1286 980 846 606 1928 310"/>
+</defs>
+<rect width="1680" height="1080" fill="url(#sky)"/>
+<g fill="none" stroke="url(#metal)">
+  <use href="#wave" stroke-width="440" opacity=".32" filter="url(#halo)"/>
+  <use href="#wave" stroke-width="218" transform="translate(0 -82)" opacity=".78" filter="url(#soft)"/>
+  <use href="#wave" stroke-width="114" transform="translate(0 -40)" filter="url(#soft)"/>
+  <use href="#wave" stroke-width="26" stroke="url(#rim)" opacity=".45" filter="url(#soft)"/>
+  <use href="#wave" stroke-width="2" stroke="url(#rim)"/>
+  <use href="#wave" stroke-width="6" transform="translate(0 10)" filter="url(#trace)"/>
+  <use href="#wave" stroke-width="116" transform="translate(0 96)" stroke="#040509" opacity=".74" filter="url(#halo)"/>
+  <use href="#turn" stroke-width="485" stroke="url(#silk)" filter="url(#halo)"/>
+  <use href="#turn" stroke-width="178" transform="translate(-10 70)" filter="url(#soft)"/>
+  <use href="#turn" stroke-width="28" stroke="url(#rim)" opacity=".56" filter="url(#soft)"/>
+  <use href="#turn" stroke-width="3" stroke="url(#rim)"/>
+  <use href="#turn" stroke-width="10" transform="translate(0 42)" opacity=".45" filter="url(#trace)"/>
+  <use href="#turn" stroke-width="158" transform="translate(0 178)" stroke="#05060a" filter="url(#halo)"/>
+  <use href="#low" stroke-width="256" stroke="url(#silk)" transform="translate(110 20)" filter="url(#soft)"/>
+  <use href="#low" stroke-width="92" transform="translate(40 0)" stroke="url(#rim)" opacity=".58" filter="url(#soft)"/>
+  <use href="#low" stroke-width="2" stroke="url(#rim)"/>
+  <use href="#low" stroke-width="9" transform="translate(-28 0)" opacity=".64" filter="url(#trace)"/>
+  <use href="#low" stroke-width="108" transform="translate(195 20)" opacity=".46" filter="url(#halo)"/>
+</g>
+</svg>
