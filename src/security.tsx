@@ -1,4 +1,6 @@
-import { useState, useRef, type FormEvent, type PointerEvent } from 'react'
+import { useState, type FormEvent } from 'react'
+import { usePattern, type Drawing } from './usePattern'
+import { useAutoUnlock } from './useAutoUnlock'
 import { Grid3X3, KeyRound, RotateCcw, Waypoints, ArrowRight, Check } from 'lucide-react'
 import { api, type LockMethod, type Pending, type Session } from './api'
 import { Brand, SecretField } from './ui'
@@ -14,15 +16,15 @@ const point = (dot: string) => {
   return [(n % 3) * 100 + 50, Math.floor(n / 3) * 100 + 50]
 }
 
-type FieldProps = {
+type FieldProps = Drawing & {
   label: string
   method: LockMethod
   name: string
   value: string
   change: (v: string) => void
 }
-function LockField({ method, label, name, value, change }: FieldProps) {
-  const trace = useRef('')
+function LockField({ method, label, name, value, change, ...options }: FieldProps) {
+  const { handlers, tap, manual } = usePattern(value, change, options)
   const isPin = method === 'pin'
   if (method !== 'pattern')
     return (
@@ -39,40 +41,16 @@ function LockField({ method, label, name, value, change }: FieldProps) {
         onChange={(e) => change(isPin ? e.target.value.replace(/\D/g, '') : e.target.value)}
       />
     )
-  function draw(e: PointerEvent<HTMLDivElement>) {
-    const box = e.currentTarget.getBoundingClientRect()
-    const x = ((e.clientX - box.left) * 300) / box.width
-    const y = ((e.clientY - box.top) * 300) / box.height
-    const dot = dots.find((d) => {
-      const [a, b] = point(d)
-      return Math.hypot(x - a, y - b) < 38
-    })
-    if (dot && !trace.current.includes(dot)) {
-      trace.current += dot
-      change(trace.current)
-    }
-  }
   return (
     <div role="group" aria-label={label} className="pattern">
       <div>
         <b>{label}</b>
-        <button type="button" onClick={() => change('')}>
+        <button type="button" disabled={options.busy} onClick={() => change('')}>
           <RotateCcw />
           Clear
         </button>
       </div>
-      <div
-        className="dots"
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return
-          e.currentTarget.setPointerCapture(e.pointerId)
-          trace.current = value
-          draw(e)
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) draw(e)
-        }}
-      >
+      <div className="dots" {...handlers}>
         <svg viewBox="0 0 300 300" aria-hidden="true">
           <polyline points={[...value].map((dot) => point(dot).join(',')).join(' ')} />
         </svg>
@@ -82,13 +60,19 @@ function LockField({ method, label, name, value, change }: FieldProps) {
             key={dot}
             aria-label={'Dot ' + dot}
             aria-pressed={value.includes(dot)}
+            disabled={options.busy}
             onClick={(e) => {
-              if (e.detail === 0 && !value.includes(dot)) change(value + dot)
+              if (e.detail === 0) tap(dot)
             }}
           />
         ))}
       </div>
       <small aria-live="polite">{value.length} of 9 dots selected</small>
+      {manual && (
+        <button className="primary" type="submit" disabled={options.busy}>
+          Unlock
+        </button>
+      )}
     </div>
   )
 }
@@ -116,12 +100,13 @@ export function LockForm({ session, done, error, logout }: LockProps) {
     setRepeat(false)
     say('')
   }
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
+  const [composing, compose] = useState(false)
+  const unlock = useAutoUnlock(setup ? null : method, secret, busy || composing, submit)
+  async function submit(candidate = secret) {
     if (busy) return
     if (edit && current.length < (session.method === 'pattern' ? 5 : 6))
       return say('Enter your current app lock.')
-    if (method === 'pattern' && secret.length < 5) return say(methods.pattern.help)
+    if (method === 'pattern' && candidate.length < 5) return say(methods.pattern.help)
     if (drawing && !repeat) {
       setRepeat(true)
       say('')
@@ -131,20 +116,31 @@ export function LockForm({ session, done, error, logout }: LockProps) {
     wait(true)
     say('')
     try {
-      const data = setup ? { method, secret, confirm, ...(edit ? { current } : {}) } : { secret }
+      const data = setup
+        ? { method, secret, confirm, ...(edit ? { current } : {}) }
+        : { secret: candidate }
       const next = await api<Session>(edit ? 'security/lock' : 'unlock', data)
       setCurrent('')
       select(next.method)
       done(next)
     } catch (err) {
       say((err as Error).message)
-      if (!setup) setSecret('')
+      if (!setup && method === 'pattern') setSecret('')
     } finally {
       wait(false)
     }
   }
   return (
-    <form className="lock-form" onSubmit={submit}>
+    <form
+      className="lock-form"
+      onCompositionStart={() => compose(true)}
+      onCompositionEnd={() => compose(false)}
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (setup) void submit()
+        else void unlock(secret)
+      }}
+    >
       {edit ? (
         <h2>Change app lock</h2>
       ) : (
@@ -198,7 +194,12 @@ export function LockForm({ session, done, error, logout }: LockProps) {
             method={method}
             label={(edit ? 'New ' : '') + name}
             value={secret}
-            change={setSecret}
+            busy={busy}
+            complete={setup ? undefined : unlock}
+            change={(v) => {
+              setSecret(v)
+              if (method !== 'pattern') say('')
+            }}
           />
         )}
         {setup && (!drawing || repeat) && (
@@ -217,18 +218,26 @@ export function LockForm({ session, done, error, logout }: LockProps) {
         )}
       </div>
       {(message || error) && <p role="alert">{message || error}</p>}
-      <button className="primary" disabled={busy}>
-        {busy
-          ? 'Checking…'
-          : drawing && !repeat
-            ? 'Continue'
-            : edit
-              ? 'Save app lock'
-              : setup
-                ? 'Set app lock'
-                : 'Unlock'}{' '}
-        <ArrowRight />
-      </button>
+      {setup ? (
+        <button className="primary" disabled={busy}>
+          {busy
+            ? 'Checking…'
+            : drawing && !repeat
+              ? 'Continue'
+              : edit
+                ? 'Save app lock'
+                : 'Set app lock'}
+          <ArrowRight />
+        </button>
+      ) : (
+        <small role="status">
+          {busy
+            ? 'Checking…'
+            : method === 'pattern'
+              ? 'Lift your finger to unlock.'
+              : 'Checks automatically when you stop typing.'}
+        </small>
+      )}
       {logout && (
         <button type="button" disabled={busy} onClick={logout}>
           Sign out

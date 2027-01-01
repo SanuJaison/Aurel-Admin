@@ -8,7 +8,7 @@ A separate administration site using the existing Aurel backend. The browser nev
 2. In the backend environment, set `ADMIN_USER_ID` to the printed 24-character ID. Only that ID can sign in. Leave it blank to disable access. The dedicated account cannot sign in through the regular user app.
 3. In production, set `ADMIN_ORIGIN` on Render to the admin site's exact HTTPS origin. Keep `WEB_ORIGIN` set to the separate user app.
 4. Sign in with the admin email and temporary password. On the next screen, choose and confirm a PIN, passphrase or pattern within five minutes. No user records are available before you complete this step.
-5. Open **Security → Change password** to replace the temporary password. Under **Change app lock**, enter your current lock to switch methods. Use **Lock now** to hide the dashboard immediately. Refreshing an already unlocked tab keeps the remaining session time. A new visit still requires the lock.
+5. Open **Security → Change password** to replace the temporary password. Under **Change app lock**, enter your current lock to switch methods. Use **Lock now** to hide the dashboard immediately. Refreshing an already unlocked tab keeps the remaining session time. A new visit still requires the lock. Draw and release your pattern or enter a PIN or passphrase and pause. Press Enter to check a typed entry immediately.
 
 ## Local development
 
@@ -30,7 +30,7 @@ The overview summarizes registrations, last-used devices, list entries and uploa
 
 **Admin activity** lists actions taken in the console over the last 90 days. Names and filenames come from current records. Deleted records have descriptive labels. Consecutive repeats within five minutes on one page are grouped.
 
-Online means an unlocked session reported activity within 75 seconds. The directory refreshes every 25 seconds. Browser and device details and network estimates can be incomplete or inaccurate. The web app offers controls for extra device information and network estimates. A separately shared location is a one-time snapshot rounded to one decimal place.
+Online means an unlocked session reported activity within 75 seconds. The directory refreshes every 25 seconds. The current web and mobile apps report presence without optional location or extended device data. Basic sign-in labels and any earlier reports may still appear.
 
 The viewer is an export from the frontend repository. To update it, run `npm run build:viewer` there, then commit the resulting `public/space` files here. No sibling repository is needed for the admin deployment.
 
